@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <title>GEOMORPHOLOGY: Литосфера Марафоны</title>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --magma: #e67e22; --stone: #34495e; --gold: #f1c40f; --snow: #ecf0f1; --dark: #1a1a1a; }
+        * { box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
+        body { background: var(--dark); color: white; margin: 0; }
+
+        .header { background: linear-gradient(to right, #2c3e50, #000); padding: 20px; text-align: center; border-bottom: 5px solid var(--magma); }
+        .score-box { background: var(--gold); color: black; padding: 10px 25px; border-radius: 50px; font-weight: 900; position: fixed; top: 15px; right: 15px; z-index: 1000; }
+        
+        .main-container { max-width: 1000px; margin: 20px auto; padding: 20px; }
+        .game-card { background: var(--snow); color: #2c3e50; border-radius: 20px; padding: 35px; min-height: 600px; box-shadow: 0 0 50px rgba(230,126,34,0.3); display: none; }
+        .active { display: block; animation: slideUp 0.5s ease; }
+        
+        /* Элементтер стилі */
+        .item-box { background: var(--stone); color: white; padding: 12px 18px; margin: 6px; border-radius: 8px; cursor: grab; display: inline-block; font-weight: 600; }
+        .drop-zone { border: 3px dashed var(--magma); min-height: 120px; border-radius: 15px; background: rgba(0,0,0,0.05); padding: 20px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; margin: 20px 0; }
+        
+        .btn-geo { background: var(--magma); color: white; border: none; padding: 15px 35px; cursor: pointer; border-radius: 12px; font-weight: 700; margin-top: 20px; }
+        .feedback { margin-top: 20px; padding: 20px; border-radius: 15px; display: none; text-align: left; }
+        
+        .wrong-item { background: #e74c3c !important; }
+        .correct-item { background: #27ae60 !important; }
+        
+        .geo-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .geo-table th, .geo-table td { border: 2px solid #2c3e50; padding: 12px; text-align: center; }
+        .letter-circle { width: 70px; height: 70px; background: var(--magma); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; font-weight: 900; margin: 10px auto; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1 style="font-family: 'Oswald'; color: var(--gold); letter-spacing: 2px;">GEOMORPHOLOGY EXPEDITION</h1>
+    <div class="score-box">ҰПАЙ: <span id="score">0</span></div>
+</div>
+
+<div class="main-container">
+    <div id="start-screen" class="active" style="text-align:center;">
+        <h2 style="font-size: 3rem; color: var(--gold);">🏔️ ЛИТОСФЕРА МАРАФОНЫ</h2>
+        <p>Экспедицияға қош келдіңіз! Қателеріңізді әр кезең соңында талдаймыз.</p>
+        <input type="text" id="p-name" placeholder="Зерттеуші есімі" style="padding:15px; width:300px; border-radius:12px; border:none; margin:20px 0; text-align:center; font-size:1.2rem;">
+        <br>
+        <button class="btn-geo" onclick="start()">БАСТАУ</button>
+    </div>
+
+    <div id="lvl1" class="game-card">
+        <h2>⏳ 1-деңгей: Геохронология</h2>
+        <p>Эраларды ең көнесінен (астында) жаңасына қарай орналастыр:</p>
+        <div id="evo-items">
+            <div class="item-box" draggable="true" id="e-kain">Кайнозой</div>
+            <div class="item-box" draggable="true" id="e-arch">Архей</div>
+            <div class="item-box" draggable="true" id="e-mezo">Мезозой</div>
+            <div class="item-box" draggable="true" id="e-pro">Протерозой</div>
+            <div class="item-box" draggable="true" id="e-paleo">Палеозой</div>
+        </div>
+        <div class="drop-zone" id="dz1" ondragover="event.preventDefault()" ondrop="dropAny(event, 'dz1')"></div>
+        <div id="f1" class="feedback"></div>
+        <button class="btn-geo" id="btn-check1" onclick="checkLvl1()">ТЕКСЕРУ ✅</button>
+        <button class="btn-geo" id="btn-next1" style="display:none;" onclick="nextLvl(2)">КЕЛЕСІ КЕЗЕҢ →</button>
+    </div>
+
+    <div id="lvl2" class="game-card">
+        <h2>🌍 2-деңгей: Тектоникалық құрылым</h2>
+        <p>Қатпарлықтарды тиісті дәуірге сәйкестендір:</p>
+        <div id="tek-items">
+            <div class="item-box" draggable="true" id="t-alp">Альпі</div>
+            <div class="item-box" draggable="true" id="t-ger">Герцин</div>
+            <div class="item-box" draggable="true" id="t-kal">Каледон</div>
+        </div>
+        <div class="drop-zone" id="dz2-paleo" ondragover="event.preventDefault()" ondrop="dropAny(event, 'dz2-paleo')">Палеозой (Герцин/Каледон)</div>
+        <div class="drop-zone" id="dz2-kain" ondragover="event.preventDefault()" ondrop="dropAny(event, 'dz2-kain')">Кайнозой (Альпі)</div>
+        <div id="f2" class="feedback"></div>
+        <button class="btn-geo" id="btn-check2" onclick="checkLvl2()">ТЕКСЕРУ ✅</button>
+        <button class="btn-geo" id="btn-next2" style="display:none;" onclick="nextLvl(3)">КЕЛЕСІ КЕЗЕҢ →</button>
+    </div>
+
+    <div id="lvl3" class="game-card">
+        <h2>⛰️ 3-деңгей: Биіктік пирамидасы</h2>
+        <p>Тауларды биіктігіне қарай сұрыпта (Ең биігінен бастап):</p>
+        <div id="mnt-items">
+            <div class="item-box" draggable="true" id="m-sary">Сарыарқа</div>
+            <div class="item-box" draggable="true" id="m-tian">Тянь-Шань</div>
+            <div class="item-box" draggable="true" id="m-alps">Алтай</div>
+        </div>
+        <div class="drop-zone" id="dz3" ondragover="event.preventDefault()" ondrop="dropAny(event, 'dz3')"></div>
+        <div id="f3" class="feedback"></div>
+        <button class="btn-geo" id="btn-check3" onclick="checkLvl3()">ТЕКСЕРУ ✅</button>
+        <button class="btn-geo" id="btn-next3" style="display:none;" onclick="nextLvl(4)">КЕЛЕСІ КЕЗЕҢ →</button>
+    </div>
+
+    <div id="lvl4" class="game-card">
+        <h2>🌊 4-деңгей: Жер бедерін өзгертуші күштер</h2>
+        <div id="proc-items">
+            <div class="item-box" draggable="true" id="p-vol">Жанартау</div>
+            <div class="item-box" draggable="true" id="p-wind">Жел эрозиясы</div>
+            <div class="item-box" draggable="true" id="p-earth">Жер сілкінісі</div>
+            <div class="item-box" draggable="true" id="p-ice">Мұздық</div>
+        </div>
+        <div style="display:flex; gap:10px;">
+            <div class="drop-zone" style="flex:1" id="dz4-in" ondragover="event.preventDefault()" ondrop="dropAny(event, 'dz4-in')">Ішкі (Эндогендік)</div>
+            <div class="drop-zone" style="flex:1" id="dz4-out" ondragover="event.preventDefault()" ondrop="dropAny(event, 'dz4-out')">Сыртқы (Экзогендік)</div>
+        </div>
+        <div id="f4" class="feedback"></div>
+        <button class="btn-geo" id="btn-check4" onclick="checkLvl4()">ТЕКСЕРУ ✅</button>
+        <button class="btn-geo" id="btn-next4" style="display:none;" onclick="nextLvl(5)">КЕЛЕСІ КЕЗЕҢ →</button>
+    </div>
+
+    <div id="lvl5" class="game-card">
+        <h2>🎲 5-деңгей: ГЕО-ЛОТО</h2>
+        <button class="btn-geo" onclick="genLetter()">ӘРІП ТАҢДАУ</button>
+        <div class="letter-circle" id="letter">?</div>
+        <table class="geo-table">
+            <tr><th>Бедер пішіні</th><th>Тау сілемі</th><th>Пайдалы қазба</th></tr>
+            <tr>
+                <td><input type="text" id="a1"></td>
+                <td><input type="text" id="a2"></td>
+                <td><input type="text" id="a3"></td>
+            </tr>
+        </table>
+        <button class="btn-geo" onclick="finish()">ЭКСПЕДИЦИЯНЫ АЯҚТАУ</button>
+    </div>
+
+</div>
+
+<script>
+    let score = 0, currentLetter = "";
+    const correctEvo = ['e-arch', 'e-pro', 'e-paleo', 'e-mezo', 'e-kain'];
+    const correctMnt = ['m-tian', 'm-alps', 'm-sary'];
+
+    function start() {
+        if(!document.getElementById('p-name').value) return alert("Атыңды жаз!");
+        document.getElementById('start-screen').style.display = 'none';
+        document.getElementById('lvl1').classList.add('active');
+        initDrag();
+    }
+
+    function initDrag() {
+        document.querySelectorAll('.item-box').forEach(it => {
+            it.ondragstart = (e) => e.dataTransfer.setData('text', e.target.id);
+        });
+    }
+
+    function dropAny(e, zoneId) {
+        e.preventDefault();
+        const id = e.dataTransfer.getData('text');
+        document.getElementById(zoneId).appendChild(document.getElementById(id));
+    }
+
+    function checkLvl1() {
+        const zone = document.getElementById('dz1');
+        const items = Array.from(zone.children);
+        let correct = 0;
+        items.forEach((item, i) => {
+            if(item.id === correctEvo[i]) {
+                item.classList.add('correct-item'); correct++;
+            } else {
+                item.classList.add('wrong-item');
+            }
+        });
+        score += correct * 10; updateScore();
+        const fb = document.getElementById('f1'); fb.style.display = 'block';
+        fb.innerHTML = `Нәтиже: ${correct}/5. Дұрыс рет: Архей -> Протерозой -> Палеозой -> Мезозой -> Кайнозой.`;
+        document.getElementById('btn-check1').style.display = 'none';
+        document.getElementById('btn-next1').style.display = 'inline-block';
+    }
+
+    function checkLvl2() {
+        const pZone = Array.from(document.getElementById('dz2-paleo').children);
+        const kZone = Array.from(document.getElementById('dz2-kain').children);
+        pZone.forEach(it => {
+            if(it.id === 't-ger' || it.id === 't-kal') { it.classList.add('correct-item'); score += 20; }
+            else it.classList.add('wrong-item');
+        });
+        kZone.forEach(it => {
+            if(it.id === 't-alp') { it.classList.add('correct-item'); score += 20; }
+            else it.classList.add('wrong-item');
+        });
+        updateScore();
+        document.getElementById('f2').style.display = 'block';
+        document.getElementById('f2').innerHTML = "Түсініктеме: Палеозойға Каледон мен Герцин, Кайнозойға Альпі қатпарлығы жатады.";
+        document.getElementById('btn-check2').style.display = 'none';
+        document.getElementById('btn-next2').style.display = 'inline-block';
+    }
+
+    function checkLvl3() {
+        const items = Array.from(document.getElementById('dz3').children);
+        let correct = 0;
+        items.forEach((item, i) => {
+            if(item.id === correctMnt[i]) { item.classList.add('correct-item'); correct++; }
+            else item.classList.add('wrong-item');
+        });
+        score += correct * 15; updateScore();
+        document.getElementById('f3').style.display = 'block';
+        document.getElementById('f3').innerHTML = "Биіктіктер: Тянь-Шань (~7000м), Алтай (~4500м), Сарыарқа (~1500м).";
+        document.getElementById('btn-check3').style.display = 'none';
+        document.getElementById('btn-next3').style.display = 'inline-block';
+    }
+
+    function checkLvl4() {
+        const inZone = Array.from(document.getElementById('dz4-in').children);
+        const outZone = Array.from(document.getElementById('dz4-out').children);
+        inZone.forEach(it => {
+            if(it.id === 'p-vol' || it.id === 'p-earth') { it.classList.add('correct-item'); score += 15; }
+            else it.classList.add('wrong-item');
+        });
+        outZone.forEach(it => {
+            if(it.id === 'p-wind' || it.id === 'p-ice') { it.classList.add('correct-item'); score += 15; }
+            else it.classList.add('wrong-item');
+        });
+        updateScore();
+        document.getElementById('f4').style.display = 'block';
+        document.getElementById('f4').innerHTML = "Эндогендік (ішкі) - жанартау, жер сілкінісі. Экзогендік (сыртқы) - жел, мұздық.";
+        document.getElementById('btn-check4').style.display = 'none';
+        document.getElementById('btn-next4').style.display = 'inline-block';
+    }
+
+    function genLetter() {
+        const letters = ["А", "Б", "К", "М", "Т"];
+        currentLetter = letters[Math.floor(Math.random()*letters.length)];
+        document.getElementById('letter').textContent = currentLetter;
+    }
+
+    function finish() {
+        for(let i=1; i<=3; i++) {
+            if(document.getElementById('a'+i).value.toUpperCase().startsWith(currentLetter)) score += 30;
+        }
+        alert("Марафон аяқталды! Жалпы ұпайыңыз: " + score);
+        location.reload();
+    }
+
+    function nextLvl(lvl) {
+        document.querySelectorAll('.game-card').forEach(c => c.classList.remove('active'));
+        document.getElementById('lvl' + lvl).classList.add('active');
+        initDrag();
+    }
+
+    function updateScore() { document.getElementById('score').textContent = score; }
+</script>
+</body>
+</html>
